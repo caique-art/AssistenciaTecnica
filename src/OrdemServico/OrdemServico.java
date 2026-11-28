@@ -4,6 +4,7 @@ import login.Clientes;
 
 public class OrdemServico extends Produto {
 
+	private int id; // gerado pelo banco (AUTO_INCREMENT)
 	private String servico;
 	private String defeito;
 	private Status status;
@@ -13,6 +14,14 @@ public class OrdemServico extends Produto {
 	    super(produto, marca, modelo);
 	    this.Cliente = cliente;
 	    status = Status.NAO_ABERTA;
+	}
+
+	public int getId() {
+		return id;
+	}
+
+	public void setId(int id) {
+		this.id = id;
 	}
 
 	public String getDefeito() {

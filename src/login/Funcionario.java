@@ -2,11 +2,12 @@ package login;
 
 public class Funcionario extends Pessoa {
 	private int numeroFuncionario;
-	private String senha="123";
+	private String senha;
 	
-	public Funcionario(String nome, String cpf, String telefone, String email, int numeroFuncionario) {
+	public Funcionario(String nome, String cpf, String telefone, String email, int numeroFuncionario, String senha) {
 	    super(nome, cpf, telefone, email);
 	    this.numeroFuncionario = numeroFuncionario;
+	    this.senha = senha;
 	}
 	
 	public void setNumeroFuncionario(int numeroFuncionario) {this.numeroFuncionario=numeroFuncionario;}
