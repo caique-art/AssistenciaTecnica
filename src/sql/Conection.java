@@ -8,7 +8,7 @@ public class Conection {
 
     private static final String URL = "jdbc:mysql://localhost:3306/assistencia_tecnica";
     private static final String USER = "root";
-    private static final String PASS = "240623"; // Troque pela senha real do seu MySQL
+    private static final String PASS = "alunolab"; // Troque pela senha real do seu MySQL
 
     // Classe utilitária: todos os métodos são estáticos, não precisa ser instanciada
     private Conection() {

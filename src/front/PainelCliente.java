@@ -17,7 +17,7 @@ import javax.swing.SwingUtilities;
 import OrdemServico.OrdemServico;
 import OrdemServico.Status;
 import login.Clientes;
-import sql.ClienteDAO;
+import clienteDao.ClienteDAO;
 import sql.OrdemServicoDAO;
 
 /**

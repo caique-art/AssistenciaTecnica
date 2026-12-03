@@ -22,7 +22,7 @@ import javax.swing.SwingUtilities;
 
 import login.Clientes;
 import login.Funcionario;
-import sql.ClienteDAO;
+import clienteDao.ClienteDAO;
 import sql.FuncionarioDAO;
 
 /** Tela de acesso: login pelo CPF e atalhos para criar cadastro. */
@@ -65,7 +65,7 @@ public class TelaLogin extends JPanel {
 		}
 
 		Mensagens.executar(this, () -> {
-			Clientes cliente = clienteDAO.buscarPorCpf(cpf);
+			Clientes cliente = clienteDAO.buscar(cpf);
 			if (cliente != null) {
 				tela.entrarComoCliente(cliente);
 				return;

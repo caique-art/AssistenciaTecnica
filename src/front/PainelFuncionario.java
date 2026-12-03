@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.Window;
+import java.util.ArrayList;
 import java.util.regex.Pattern;
 
 import javax.swing.BorderFactory;
@@ -25,7 +26,7 @@ import OrdemServico.OrdemServico;
 import OrdemServico.Status;
 import login.Clientes;
 import login.Funcionario;
-import sql.ClienteDAO;
+import clienteDao.ClienteDAO;
 import sql.OrdemServicoDAO;
 
 /**
@@ -36,6 +37,7 @@ public class PainelFuncionario extends JPanel {
 
 	private final ClienteDAO clienteDAO = new ClienteDAO();
 	private final OrdemServicoDAO ordemServicoDAO = new OrdemServicoDAO();
+	ArrayList<Clientes> lista;
 
 	// Lista de clientes
 	private final ModeloTabelaClientes modeloClientes = new ModeloTabelaClientes();
@@ -197,7 +199,7 @@ public class PainelFuncionario extends JPanel {
 		String cpfSelecionado = clienteSelecionado == null ? null : clienteSelecionado.getCpf();
 
 		Mensagens.executar(this, () -> {
-			modeloClientes.setClientes(clienteDAO.listarTodos());
+			modeloClientes.setClientes(clienteDAO.listar(lista));
 			lblTotalClientes.setText(modeloClientes.getRowCount() + " cadastrado(s)");
 
 			// Mantém selecionado o mesmo cliente de antes, se ele ainda existir

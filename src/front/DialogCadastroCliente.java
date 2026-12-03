@@ -6,7 +6,7 @@ import javax.swing.JButton;
 import javax.swing.JTextField;
 
 import login.Clientes;
-import sql.ClienteDAO;
+import clienteDao.ClienteDAO;
 import sql.FuncionarioDAO;
 
 /** Janela de cadastro de cliente. */
@@ -54,13 +54,13 @@ public class DialogCadastroCliente extends DialogBase {
 		}
 
 		Mensagens.executar(this, () -> {
-			if (clienteDAO.buscarPorCpf(cpf) != null || funcionarioDAO.buscarPorCpf(cpf) != null) {
+			if (clienteDAO.buscar(cpf) != null || funcionarioDAO.buscarPorCpf(cpf) != null) {
 				Mensagens.aviso(this, "Cpf já existe!");
 				return;
 			}
 
 			Clientes cliente = new Clientes(nome, cpf, campoTelefone.getText().trim(), campoEmail.getText().trim());
-			clienteDAO.inserir(cliente);
+			clienteDAO.Inserir(cliente);
 			salvo = true;
 			Mensagens.sucesso(this, "Cliente cadastrado com sucesso.");
 			dispose();

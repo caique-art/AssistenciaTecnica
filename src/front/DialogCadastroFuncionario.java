@@ -8,7 +8,7 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 
 import login.Funcionario;
-import sql.ClienteDAO;
+import clienteDao.ClienteDAO;
 import sql.FuncionarioDAO;
 
 /** Janela de cadastro de funcionário. Exige a senha de acesso da empresa. */
@@ -77,7 +77,7 @@ public class DialogCadastroFuncionario extends DialogBase {
 		}
 
 		Mensagens.executar(this, () -> {
-			if (funcionarioDAO.buscarPorCpf(cpf) != null || clienteDAO.buscarPorCpf(cpf) != null) {
+			if (funcionarioDAO.buscarPorCpf(cpf) != null || clienteDAO.buscar(cpf) != null) {
 				Mensagens.aviso(this, "Cpf já existe!");
 				return;
 			}
