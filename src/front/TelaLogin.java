@@ -22,8 +22,8 @@ import javax.swing.SwingUtilities;
 
 import login.Clientes;
 import login.Funcionario;
-import sql.ClienteDAO;
-import sql.FuncionarioDAO;
+import clienteDao.ClienteDAO;
+import funcionarioDao.FuncionarioDAO;
 
 /** Tela de acesso: login pelo CPF e atalhos para criar cadastro. */
 public class TelaLogin extends JPanel {

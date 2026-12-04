@@ -17,8 +17,8 @@ import javax.swing.SwingUtilities;
 import OrdemServico.OrdemServico;
 import OrdemServico.Status;
 import login.Clientes;
-import sql.ClienteDAO;
-import sql.OrdemServicoDAO;
+import clienteDao.ClienteDAO;
+import ordemServicoDao.OrdemServicoDAO;
 
 /**
  * Área do cliente: resumo, lista dos equipamentos/OS, abertura de OS

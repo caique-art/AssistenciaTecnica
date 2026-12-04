@@ -6,8 +6,8 @@ import javax.swing.JButton;
 import javax.swing.JTextField;
 
 import login.Clientes;
-import sql.ClienteDAO;
-import sql.FuncionarioDAO;
+import clienteDao.ClienteDAO;
+import funcionarioDao.FuncionarioDAO;
 
 /** Janela de cadastro de cliente. */
 public class DialogCadastroCliente extends DialogBase {
