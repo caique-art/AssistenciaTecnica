@@ -25,8 +25,8 @@ import OrdemServico.OrdemServico;
 import OrdemServico.Status;
 import login.Clientes;
 import login.Funcionario;
-import sql.ClienteDAO;
-import sql.OrdemServicoDAO;
+import clienteDao.ClienteDAO;
+import ordemServicoDao.OrdemServicoDAO;
 
 /**
  * Painel do funcionário: lista de clientes à esquerda e, à direita,

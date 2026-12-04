@@ -11,7 +11,7 @@ import javax.swing.JTextField;
 
 import OrdemServico.OrdemServico;
 import login.Clientes;
-import sql.OrdemServicoDAO;
+import ordemServicoDao.OrdemServicoDAO;
 
 /**
  * Cadastro de equipamentos de um cliente. A janela continua aberta após salvar,

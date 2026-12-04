@@ -16,7 +16,7 @@ import javax.swing.JTextArea;
 
 import OrdemServico.OrdemServico;
 import OrdemServico.Status;
-import sql.OrdemServicoDAO;
+import ordemServicoDao.OrdemServicoDAO;
 
 /**
  * Abre a ordem de serviço de um equipamento, escolhendo o tipo de serviço

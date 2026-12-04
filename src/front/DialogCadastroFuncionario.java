@@ -8,8 +8,8 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 
 import login.Funcionario;
-import sql.ClienteDAO;
-import sql.FuncionarioDAO;
+import clienteDao.ClienteDAO;
+import funcionarioDao.FuncionarioDAO;
 
 /** Janela de cadastro de funcionário. Exige a senha de acesso da empresa. */
 public class DialogCadastroFuncionario extends DialogBase {

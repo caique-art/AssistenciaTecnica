@@ -14,7 +14,7 @@ O projeto oferece uma aplicação desktop para controle de clientes, funcionári
 - **Painéis Específicos**:
   - **Painel do Cliente (`PainelCliente`)**: Visualização e acompanhamento das informações e ordens de serviço do cliente.
   - **Painel do Funcionário (`PainelFuncionario`)**: Listagem de clientes com busca/filtro em tabela, além da visualização de equipamentos e ordens de serviço do cliente selecionado.
-- **Persistência em Banco de Dados**: Operações CRUD organizadas no padrão DAO (`ClienteDAO`, `FuncionarioDAO`, `OrdemServicoDAO`).
+- **Persistência em Banco de Dados**: Operações CRUD organizadas no padrão DAO em pacotes específicos (`clienteDao`, `funcionarioDao` e `ordemServicoDao`).
 
 ## Tecnologias Utilizadas
 
@@ -42,10 +42,25 @@ AssistenciaTecnica/
     │   ├── Clientes.java         # Modelo de cliente
     │   └── Funcionario.java      # Modelo de funcionário
     ├── sql/
-    │   ├── Conection.java        # Configuração de conexão JDBC com o MySQL
-    │   ├── ClienteDAO.java       # Acesso a dados de clientes
-    │   ├── FuncionarioDAO.java   # Acesso a dados de funcionários
-    │   └── OrdemServicoDAO.java  # Acesso a dados de ordens de serviço
+    │   └── Conection.java        # Configuração de conexão JDBC com o MySQL
+    ├── clienteDao/
+    │   ├── ClienteDAO.java       # Fachada de acesso a dados de clientes
+    │   ├── Inserir.java
+    │   ├── BuscarPorCpf.java
+    │   ├── ListarTodos.java
+    │   └── Excluir.java
+    ├── funcionarioDao/
+    │   ├── FuncionarioDAO.java   # Fachada de acesso a dados de funcionários
+    │   ├── Inserir.java
+    │   ├── BuscarPorCpf.java
+    │   └── ListarTodos.java
+    ├── ordemServicoDao/
+    │   ├── OrdemServicoDAO.java  # Fachada de acesso a dados de ordens de serviço
+    │   ├── Inserir.java
+    │   ├── ListarPorCpf.java
+    │   ├── Atualizar.java
+    │   ├── Excluir.java
+    │   └── ExcluirPorCpf.java
     └── front/
         ├── TelaPrincipal.java    # Inicialização da janela principal
         ├── TelaLogin.java        # Tela de login
