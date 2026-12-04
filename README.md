@@ -8,8 +8,8 @@ O projeto oferece uma aplicação desktop para controle de clientes, funcionári
 
 ## Funcionalidades
 
-- **Autenticação e Acesso**: Tela de login (`TelaLogin`) para entrada no sistema, iniciada a partir da classe `TelaPrincipal`.
-- **Gestão de Clientes e Funcionários**: Cadastro e listagem de clientes (`DialogCadastroCliente`) e funcionários (`DialogCadastroFuncionario`).
+- **Autenticação e Acesso**: Tela de login (`TelaLogin`) com seletor entre **Cliente** (CPF + senha) e **Funcionário** (nº de funcionário + senha), iniciada a partir da classe `TelaPrincipal`.
+- **Gestão de Clientes e Funcionários**: Cadastro de clientes com senha (`DialogCadastroCliente`), cadastro de funcionários (`DialogCadastroFuncionario`) e gerenciamento/exclusão de funcionários (`DialogGerenciarFuncionarios`), exigindo a senha de acesso da empresa e impedindo excluir a si mesmo.
 - **Gestão de Equipamentos e Ordens de Serviço**: Cadastro de equipamentos (`DialogCadastroEquipamento`) e abertura de ordens de serviço (`DialogAbrirOS`) com seleção de serviço (como limpeza, manutenção preventiva ou conserto) e acompanhamento de status.
 - **Painéis Específicos**:
   - **Painel do Cliente (`PainelCliente`)**: Visualização e acompanhamento das informações e ordens de serviço do cliente.
@@ -21,15 +21,17 @@ O projeto oferece uma aplicação desktop para controle de clientes, funcionári
 - **Java** (JDK)
 - **Java Swing** (Interface gráfica desktop)
 - **MySQL** (Banco de dados relacional)
-- **JDBC** (`java.sql` / MySQL Connector/J para conexão com o banco)
+- **JDBC** (`java.sql` / MySQL Connector/J via Maven)
 
 ## Estrutura do Projeto
 
 ```text
 AssistenciaTecnica/
 ├── .gitignore
+├── pom.xml                       # Configuração Maven (MySQL Connector/J e build)
 ├── database/
-│   └── schema.sql                # Script SQL de criação do banco e tabelas
+│   ├── schema.sql                # Script SQL de criação do banco e tabelas
+│   └── migracao_senha_clientes.sql # Migração única para bancos existentes (senha inicial = CPF)
 └── src/
     ├── Main/
     │   └── Main.java             # Ponto de entrada da aplicação
@@ -53,7 +55,9 @@ AssistenciaTecnica/
     │   ├── FuncionarioDAO.java   # Fachada de acesso a dados de funcionários
     │   ├── Inserir.java
     │   ├── BuscarPorCpf.java
-    │   └── ListarTodos.java
+    │   ├── BuscarPorNumero.java
+    │   ├── ListarTodos.java
+    │   └── Excluir.java
     ├── ordemServicoDao/
     │   ├── OrdemServicoDAO.java  # Fachada de acesso a dados de ordens de serviço
     │   ├── Inserir.java
@@ -63,7 +67,7 @@ AssistenciaTecnica/
     │   └── ExcluirPorCpf.java
     └── front/
         ├── TelaPrincipal.java    # Inicialização da janela principal
-        ├── TelaLogin.java        # Tela de login
+        ├── TelaLogin.java        # Tela de login (Cliente e Funcionário)
         ├── PainelCliente.java    # Painel de visualização do cliente
         ├── PainelFuncionario.java# Painel de gestão do funcionário
         ├── DialogAbrirOS.java    # Diálogo para abertura de OS
@@ -71,7 +75,9 @@ AssistenciaTecnica/
         ├── DialogCadastroCliente.java
         ├── DialogCadastroEquipamento.java
         ├── DialogCadastroFuncionario.java
+        ├── DialogGerenciarFuncionarios.java
         ├── ModeloTabelaClientes.java
+        ├── ModeloTabelaFuncionarios.java
         ├── ModeloTabelaOS.java
         ├── RenderizadorStatus.java
         ├── BotaoFlat.java
@@ -84,13 +90,15 @@ AssistenciaTecnica/
 
 ### Pré-requisitos
 
-- **Java JDK** instalado (compatível com Java Swing).
+- **Java JDK** instalado (compatível com Java Swing / Java 21 no `pom.xml`).
 - **MySQL Server** em execução.
-- **MySQL Connector/J** (driver JDBC do MySQL) adicionado ao classpath do projeto.
+- **Maven** (ou **MySQL Connector/J** no classpath).
 
 ### 1. Configurar o Banco de Dados
 
 Execute o script `database/schema.sql` no seu servidor MySQL para criar o banco de dados `assistencia_tecnica` (com charset `utf8mb4`) e as tabelas `clientes`, `funcionarios` e `ordens_servico`.
+
+> **Importante (bancos já existentes):** se você já tinha o banco criado antes da adição da senha para clientes, execute **uma única vez** o script `database/migracao_senha_clientes.sql` no MySQL. Ele adiciona a coluna `senha` em `clientes` definindo a senha inicial dos clientes já cadastrados como o próprio CPF.
 
 ### 2. Configurar a Conexão JDBC
 
@@ -102,7 +110,7 @@ Abra o arquivo `src/sql/Conection.java` e ajuste as credenciais conforme o seu a
 
 ### 3. Compilar e Executar
 
-Você pode abrir o projeto em uma IDE Java (como IntelliJ IDEA, Eclipse ou NetBeans), adicionar o JAR do **MySQL Connector/J** às dependências e executar a classe `src/Main/Main.java`.
+O projeto possui um `pom.xml` configurado para **Maven** (com `<sourceDirectory>src</sourceDirectory>` e dependência `mysql-connector-j`). Você pode importar como projeto Maven no Eclipse/IntelliJ e executar `src/Main/Main.java`.
 
 Ou, via terminal, na raiz do projeto (ajustando o caminho do conector `.jar`):
 

@@ -13,8 +13,8 @@ import funcionarioDao.FuncionarioDAO;
 /** Janela de cadastro de funcionário. Exige a senha de acesso da empresa. */
 public class DialogCadastroFuncionario extends DialogBase {
 
-	// Código exigido para autorizar o cadastro de um novo funcionário
-	private static final String SENHA_ACESSO = "240623";
+	// Código exigido para autorizar o cadastro (e a exclusão) de funcionários
+	static final String SENHA_ACESSO = "240623";
 
 	private final ClienteDAO clienteDAO = new ClienteDAO();
 	private final FuncionarioDAO funcionarioDAO = new FuncionarioDAO();
@@ -78,6 +78,10 @@ public class DialogCadastroFuncionario extends DialogBase {
 		Mensagens.executar(this, () -> {
 			if (funcionarioDAO.buscarPorCpf(cpf) != null || clienteDAO.buscar(cpf) != null) {
 				Mensagens.aviso(this, "Cpf já existe!");
+				return;
+			}
+			if (funcionarioDAO.buscarPorNumero(numero) != null) {
+				Mensagens.aviso(this, "Número de funcionário já existe!");
 				return;
 			}
 

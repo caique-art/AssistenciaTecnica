@@ -1,4 +1,3 @@
-
 package clienteDao;
 
 import java.sql.Connection;
@@ -10,9 +9,10 @@ import login.Clientes;
 import sql.Conection;
 
 public class BuscarPorCpf {
-	
-	public Clientes buscarPorCpf(String cpf) {
-        String sql = "SELECT cpf, nome, telefone, email FROM clientes WHERE cpf = ?";
+
+    // Retorna o cliente com a senha cadastrada, usada para validar o login
+    public Clientes buscarPorCpf(String cpf) {
+        String sql = "SELECT cpf, nome, telefone, email, senha FROM clientes WHERE cpf = ?";
 
         try (Connection con = Conection.getConnection();
              PreparedStatement stmt = con.prepareStatement(sql)) {
@@ -24,7 +24,8 @@ public class BuscarPorCpf {
                             rs.getString("nome"),
                             rs.getString("cpf"),
                             rs.getString("telefone"),
-                            rs.getString("email")
+                            rs.getString("email"),
+                            rs.getString("senha")
                     );
                 }
             }
@@ -33,7 +34,4 @@ public class BuscarPorCpf {
         }
         return null;
     }
-
 }
-
-

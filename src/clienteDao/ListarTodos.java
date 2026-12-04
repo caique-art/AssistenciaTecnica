@@ -10,11 +10,10 @@ import login.Clientes;
 import sql.Conection;
 
 public class ListarTodos {
-	ArrayList<Clientes> lista = new ArrayList<>();
-	
-	public ArrayList<Clientes> listarTodos() {
-		ArrayList<Clientes> lista = new ArrayList<>();
-		
+
+    // A senha não é carregada aqui: a listagem só é usada para exibir os clientes
+    public ArrayList<Clientes> listarTodos() {
+        ArrayList<Clientes> lista = new ArrayList<>();
         String sql = "SELECT cpf, nome, telefone, email FROM clientes";
 
         try (Connection con = Conection.getConnection();
@@ -34,6 +33,4 @@ public class ListarTodos {
         }
         return lista;
     }
-
-
 }

@@ -4,7 +4,6 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.Window;
-import java.util.ArrayList;
 import java.util.regex.Pattern;
 
 import javax.swing.BorderFactory;
@@ -27,9 +26,7 @@ import OrdemServico.Status;
 import login.Clientes;
 import login.Funcionario;
 import clienteDao.ClienteDAO;
-
 import ordemServicoDao.OrdemServicoDAO;
-//branch 'main' of https://github.com/caique-art/AssistenciaTecnica
 
 /**
  * Painel do funcionário: lista de clientes à esquerda e, à direita,
@@ -39,7 +36,6 @@ public class PainelFuncionario extends JPanel {
 
 	private final ClienteDAO clienteDAO = new ClienteDAO();
 	private final OrdemServicoDAO ordemServicoDAO = new OrdemServicoDAO();
-	ArrayList<Clientes> lista;
 
 	// Lista de clientes
 	private final ModeloTabelaClientes modeloClientes = new ModeloTabelaClientes();
@@ -71,14 +67,16 @@ public class PainelFuncionario extends JPanel {
 
 		JButton btnNovoCliente = Estilo.botaoCabecalho("+ Novo cliente");
 		JButton btnNovoFuncionario = Estilo.botaoCabecalho("+ Novo funcionário");
+		JButton btnFuncionarios = Estilo.botaoCabecalho("Funcionários");
 		JButton btnSair = Estilo.botaoCabecalho("Sair");
 		btnNovoCliente.addActionListener(e -> novoCliente());
 		btnNovoFuncionario.addActionListener(e -> new DialogCadastroFuncionario(janela()).setVisible(true));
+		btnFuncionarios.addActionListener(e -> new DialogGerenciarFuncionarios(janela(), funcionario).setVisible(true));
 		btnSair.addActionListener(e -> tela.mostrarLogin());
 
 		add(Estilo.cabecalho("Painel do Funcionário",
 				"Olá, " + funcionario.getNome() + "  •  Funcionário nº " + funcionario.getNumeroFuncionario(),
-				btnNovoCliente, btnNovoFuncionario, btnSair), BorderLayout.NORTH);
+				btnNovoCliente, btnNovoFuncionario, btnFuncionarios, btnSair), BorderLayout.NORTH);
 
 		JSplitPane divisao = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, criarListaClientes(), criarDetalhesCliente());
 		divisao.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));

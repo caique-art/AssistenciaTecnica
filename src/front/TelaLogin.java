@@ -8,30 +8,41 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
+import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-import login.Clientes;
-import login.Funcionario;
+
 import clienteDao.ClienteDAO;
 import funcionarioDao.FuncionarioDAO;
-//>>>>>>> branch 'main' of https://github.com/caique-art/AssistenciaTecnica
+import login.Clientes;
+import login.Funcionario;
 
-/** Tela de acesso: login pelo CPF e atalhos para criar cadastro. */
+/**
+ * Tela de acesso: cliente entra com CPF + senha e funcionário entra
+ * com nº de funcionário + senha.
+ */
 public class TelaLogin extends JPanel {
 
 	private final TelaPrincipal tela;
 	private final ClienteDAO clienteDAO = new ClienteDAO();
 	private final FuncionarioDAO funcionarioDAO = new FuncionarioDAO();
 
-	private final JTextField campoCpf = Estilo.campoTexto();
+	private final JRadioButton opCliente = new JRadioButton("Cliente", true);
+	private final JRadioButton opFuncionario = new JRadioButton("Funcionário");
+	private final JLabel lblSubtitulo = Estilo.texto("Entre com o seu CPF e senha para continuar.");
+	private final JLabel lblIdentificador = Estilo.rotulo("CPF");
+
+	private final JTextField campoIdentificador = Estilo.campoTexto();
 	private final JPasswordField campoSenha = Estilo.campoSenha();
 	private final JButton botaoEntrar = Estilo.botao("Entrar");
 
@@ -44,33 +55,82 @@ public class TelaLogin extends JPanel {
 
 		botaoEntrar.addActionListener(e -> entrar());
 		// Enter em qualquer campo também faz login
-		campoCpf.addActionListener(e -> entrar());
+		campoIdentificador.addActionListener(e -> entrar());
 		campoSenha.addActionListener(e -> entrar());
 	}
 
 	public void limpar() {
-		campoCpf.setText("");
+		campoIdentificador.setText("");
 		campoSenha.setText("");
-		SwingUtilities.invokeLater(campoCpf::requestFocusInWindow);
+		SwingUtilities.invokeLater(campoIdentificador::requestFocusInWindow);
+	}
+
+	private void atualizarModoLogin() {
+		if (opCliente.isSelected()) {
+			lblIdentificador.setText("CPF");
+			lblSubtitulo.setText("Entre com o seu CPF e senha para continuar.");
+		} else {
+			lblIdentificador.setText("Nº de funcionário");
+			lblSubtitulo.setText("Entre com o seu nº de funcionário e senha para continuar.");
+		}
+		campoIdentificador.setText("");
+		campoSenha.setText("");
+		campoIdentificador.requestFocusInWindow();
 	}
 
 	private void entrar() {
-		String cpf = campoCpf.getText().trim();
+		String identificador = campoIdentificador.getText().trim();
 		String senha = new String(campoSenha.getPassword());
 
-		if (cpf.isEmpty()) {
-			Mensagens.aviso(this, "Informe o CPF.");
-			return;
-		}
+		if (opCliente.isSelected()) {
+			if (identificador.isEmpty()) {
+				Mensagens.aviso(this, "Informe o CPF.");
+				return;
+			}
+			if (senha.isEmpty()) {
+				Mensagens.aviso(this, "Informe a senha.");
+				return;
+			}
 
-		Mensagens.executar(this, () -> {
-			Clientes cliente = clienteDAO.buscar(cpf);
-			Funcionario funcionario = funcionarioDAO.buscarPorCpf(cpf);
+			Mensagens.executar(this, () -> {
+				Clientes cliente = clienteDAO.buscar(identificador);
+				if (cliente == null) {
+					Mensagens.erro(this, "CPF não encontrado!");
+					return;
+				}
+				if (senha.equals(cliente.getSenha())) {
+					tela.entrarComoCliente(cliente);
+				} else {
+					Mensagens.erro(this, "Senha incorreta!");
+					campoSenha.setText("");
+					campoSenha.requestFocusInWindow();
+				}
+			});
+		} else {
+			if (identificador.isEmpty()) {
+				Mensagens.aviso(this, "Informe o nº de funcionário.");
+				return;
+			}
+			if (senha.isEmpty()) {
+				Mensagens.aviso(this, "Informe a senha.");
+				return;
+			}
 
-			if (cliente != null) {
-				tela.entrarComoCliente(cliente);
+			int numero;
+			try {
+				numero = Integer.parseInt(identificador);
+			} catch (NumberFormatException e) {
+				Mensagens.aviso(this, "O número de funcionário deve conter apenas números.");
+				campoIdentificador.requestFocusInWindow();
+				return;
+			}
 
-			} else if (funcionario != null) {
+			Mensagens.executar(this, () -> {
+				Funcionario funcionario = funcionarioDAO.buscarPorNumero(numero);
+				if (funcionario == null) {
+					Mensagens.erro(this, "Funcionário não encontrado!");
+					return;
+				}
 				if (senha.equals(funcionario.getSenha())) {
 					tela.entrarComoFuncionario(funcionario);
 				} else {
@@ -78,12 +138,8 @@ public class TelaLogin extends JPanel {
 					campoSenha.setText("");
 					campoSenha.requestFocusInWindow();
 				}
-
-			} else if (cliente==null && funcionario==null){
-
-				Mensagens.erro(this, "CPF não encontrado!");
-			}
-		});
+			});
+		}
 	}
 
 	// ---------- Montagem da tela ----------
@@ -153,13 +209,14 @@ public class TelaLogin extends JPanel {
 		titulo.setForeground(Estilo.TEXTO);
 		topo.add(titulo);
 		topo.add(Box.createVerticalStrut(4));
-		topo.add(Estilo.texto("Entre com o seu CPF para continuar."));
+		topo.add(lblSubtitulo);
+		topo.add(Box.createVerticalStrut(12));
+		topo.add(criarSeletorTipo());
 		cartao.add(topo, BorderLayout.NORTH);
 
 		Formulario form = new Formulario();
-		form.adicionar("CPF", campoCpf);
+		form.adicionar(lblIdentificador, campoIdentificador);
 		form.adicionar("Senha", campoSenha);
-		form.adicionarDica("A senha é necessária apenas para funcionários.");
 		cartao.add(form, BorderLayout.CENTER);
 
 		JButton botaoCliente = Estilo.botaoSecundario("Sou cliente novo");
@@ -193,5 +250,23 @@ public class TelaLogin extends JPanel {
 
 		fundo.add(cartao);
 		return fundo;
+	}
+
+	private JPanel criarSeletorTipo() {
+		ButtonGroup grupo = new ButtonGroup();
+		JPanel seletor = new JPanel(new GridLayout(1, 2, 8, 0));
+		seletor.setOpaque(false);
+		seletor.setAlignmentX(LEFT_ALIGNMENT);
+
+		for (JRadioButton op : new JRadioButton[] { opCliente, opFuncionario }) {
+			op.setFont(Estilo.NEGRITO);
+			op.setForeground(Estilo.TEXTO);
+			op.setOpaque(false);
+			op.setFocusPainted(false);
+			op.addActionListener(e -> atualizarModoLogin());
+			grupo.add(op);
+			seletor.add(op);
+		}
+		return seletor;
 	}
 }

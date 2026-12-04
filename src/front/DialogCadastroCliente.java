@@ -1,15 +1,15 @@
 package front;
 
 import java.awt.Window;
+import java.util.Arrays;
 
 import javax.swing.JButton;
+import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 
 import login.Clientes;
 import clienteDao.ClienteDAO;
-
 import funcionarioDao.FuncionarioDAO;
-
 
 /** Janela de cadastro de cliente. */
 public class DialogCadastroCliente extends DialogBase {
@@ -21,6 +21,8 @@ public class DialogCadastroCliente extends DialogBase {
 	private final JTextField campoCpf = Estilo.campoTexto();
 	private final JTextField campoTelefone = Estilo.campoTexto();
 	private final JTextField campoEmail = Estilo.campoTexto();
+	private final JPasswordField campoSenha = Estilo.campoSenha();
+	private final JPasswordField campoConfirmacao = Estilo.campoSenha();
 
 	private boolean salvo = false;
 
@@ -31,7 +33,8 @@ public class DialogCadastroCliente extends DialogBase {
 		form.adicionar("Nome completo *", campoNome);
 		form.adicionar("CPF *", campoCpf);
 		form.adicionarDupla("Telefone", campoTelefone, "E-mail", campoEmail);
-		form.adicionarDica("* Campos obrigatórios");
+		form.adicionarDupla("Crie sua senha *", campoSenha, "Confirme a senha *", campoConfirmacao);
+		form.adicionarDica("* Campos obrigatórios. A senha será usada para entrar no sistema.");
 
 		JButton salvar = Estilo.botaoSucesso("Salvar");
 		JButton cancelar = Estilo.botaoSecundario("Cancelar");
@@ -49,9 +52,15 @@ public class DialogCadastroCliente extends DialogBase {
 	private void salvar() {
 		String nome = campoNome.getText().trim();
 		String cpf = campoCpf.getText().trim();
+		char[] senha = campoSenha.getPassword();
 
-		if (nome.isEmpty() || cpf.isEmpty()) {
-			Mensagens.aviso(this, "Preencha o nome e o CPF.");
+		if (nome.isEmpty() || cpf.isEmpty() || senha.length == 0) {
+			Mensagens.aviso(this, "Preencha o nome, o CPF e a senha.");
+			return;
+		}
+
+		if (!Arrays.equals(senha, campoConfirmacao.getPassword())) {
+			Mensagens.aviso(this, "As senhas não conferem.");
 			return;
 		}
 
@@ -61,7 +70,8 @@ public class DialogCadastroCliente extends DialogBase {
 				return;
 			}
 
-			Clientes cliente = new Clientes(nome, cpf, campoTelefone.getText().trim(), campoEmail.getText().trim());
+			Clientes cliente = new Clientes(nome, cpf, campoTelefone.getText().trim(), campoEmail.getText().trim(),
+					new String(senha));
 			clienteDAO.Inserir(cliente);
 			salvo = true;
 			Mensagens.sucesso(this, "Cliente cadastrado com sucesso.");

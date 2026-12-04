@@ -1,0 +1,38 @@
+package funcionarioDao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+import login.Funcionario;
+import sql.Conection;
+
+public class BuscarPorNumero {
+
+    // Usado no login: o funcionário entra pelo seu número de funcionário
+    public Funcionario buscarPorNumero(int numero) {
+        String sql = "SELECT cpf, nome, telefone, email, numero_funcionario, senha FROM funcionarios WHERE numero_funcionario = ?";
+
+        try (Connection con = Conection.getConnection();
+             PreparedStatement stmt = con.prepareStatement(sql)) {
+
+            stmt.setInt(1, numero);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return new Funcionario(
+                            rs.getString("nome"),
+                            rs.getString("cpf"),
+                            rs.getString("telefone"),
+                            rs.getString("email"),
+                            rs.getInt("numero_funcionario"),
+                            rs.getString("senha")
+                    );
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao buscar funcionário: " + e.getMessage(), e);
+        }
+        return null;
+    }
+}

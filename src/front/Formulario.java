@@ -23,14 +23,19 @@ public class Formulario extends JPanel {
 
 	/** Adiciona um campo ocupando a linha inteira. */
 	public void adicionar(String rotulo, JComponent campo) {
+		adicionar(Estilo.rotulo(rotulo), campo);
+	}
+
+	/** Adiciona um campo com um rótulo já criado (permite alterar o texto do rótulo depois). */
+	public void adicionar(JLabel rotulo, JComponent campo) {
 		adicionarCelula(rotulo, campo, 0, 2);
 		linha += 2;
 	}
 
 	/** Adiciona dois campos lado a lado na mesma linha. */
 	public void adicionarDupla(String rotulo1, JComponent campo1, String rotulo2, JComponent campo2) {
-		adicionarCelula(rotulo1, campo1, 0, 1);
-		adicionarCelula(rotulo2, campo2, 1, 1);
+		adicionarCelula(Estilo.rotulo(rotulo1), campo1, 0, 1);
+		adicionarCelula(Estilo.rotulo(rotulo2), campo2, 1, 1);
 		linha += 2;
 	}
 
@@ -44,10 +49,10 @@ public class Formulario extends JPanel {
 		linha++;
 	}
 
-	private void adicionarCelula(String rotulo, JComponent campo, int coluna, int largura) {
+	private void adicionarCelula(JLabel rotulo, JComponent campo, int coluna, int largura) {
 		GridBagConstraints cRotulo = base(coluna, linha, largura);
 		cRotulo.insets = new Insets(0, coluna == 0 ? 0 : 6, 4, coluna == 0 && largura == 1 ? 6 : 0);
-		add(Estilo.rotulo(rotulo), cRotulo);
+		add(rotulo, cRotulo);
 
 		GridBagConstraints cCampo = base(coluna, linha + 1, largura);
 		cCampo.insets = new Insets(0, coluna == 0 ? 0 : 6, 12, coluna == 0 && largura == 1 ? 6 : 0);
