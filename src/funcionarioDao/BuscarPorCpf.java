@@ -10,13 +10,13 @@ import sql.Conection;
 
 public class BuscarPorCpf {
 
-    public Funcionario buscarPorCpf(int cpf) {
+    public Funcionario buscarPorCpf(String cpf) {
         String sql = "SELECT cpf, nome, telefone, email, numero_funcionario, senha FROM funcionarios WHERE cpf = ?";
 
         try (Connection con = Conection.getConnection();
              PreparedStatement stmt = con.prepareStatement(sql)) {
 
-            stmt.setInt(1, cpf);
+            stmt.setString(1, cpf);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     return new Funcionario(

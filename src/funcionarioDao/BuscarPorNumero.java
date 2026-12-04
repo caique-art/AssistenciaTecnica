@@ -11,13 +11,20 @@ import sql.Conection;
 public class BuscarPorNumero {
 
     // Usado no login: o funcionário entra pelo seu número de funcionário
-    public Funcionario buscarPorNumero(int numero) {
+    public Funcionario buscarPorNumero(String numero) {
+        int numeroInt;
+        try {
+            numeroInt = Integer.parseInt(numero);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+
         String sql = "SELECT cpf, nome, telefone, email, numero_funcionario, senha FROM funcionarios WHERE numero_funcionario = ?";
 
         try (Connection con = Conection.getConnection();
              PreparedStatement stmt = con.prepareStatement(sql)) {
 
-            stmt.setInt(1, numero);
+            stmt.setInt(1, numeroInt);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     return new Funcionario(

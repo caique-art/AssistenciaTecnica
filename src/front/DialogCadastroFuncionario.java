@@ -2,13 +2,14 @@ package front;
 
 import java.awt.Window;
 import java.util.Arrays;
+
 import javax.swing.JButton;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+
 import login.Funcionario;
 import clienteDao.ClienteDAO;
 import funcionarioDao.FuncionarioDAO;
-
 
 /** Janela de cadastro de funcionário. Exige a senha de acesso da empresa. */
 public class DialogCadastroFuncionario extends DialogBase {
@@ -56,8 +57,9 @@ public class DialogCadastroFuncionario extends DialogBase {
 		String nome = campoNome.getText().trim();
 		String cpf = campoCpf.getText().trim();
 		char[] senha = campoSenha.getPassword();
+		String numero = campoNumero.getText().trim();
 
-		if (nome.isEmpty() || cpf.isEmpty() || campoNumero.getText().isBlank() || senha.length == 0) {
+		if (nome.isEmpty() || cpf.isEmpty() || numero.isEmpty() || senha.length == 0) {
 			Mensagens.aviso(this, "Preencha todos os campos obrigatórios.");
 			return;
 		}
@@ -67,18 +69,15 @@ public class DialogCadastroFuncionario extends DialogBase {
 			return;
 		}
 
-		int numero;
 		try {
-			numero = Integer.parseInt(campoNumero.getText().trim());
-			
+			Integer.parseInt(numero);
 		} catch (NumberFormatException e) {
 			Mensagens.aviso(this, "O número de funcionário deve conter apenas números.");
 			return;
 		}
 
 		Mensagens.executar(this, () -> {
-			int cpf2 = Integer.parseInt(cpf);
-			if (funcionarioDAO.buscarPorCpf(cpf2) != null || clienteDAO.buscar(cpf) != null) {
+			if (funcionarioDAO.buscarPorCpf(cpf) != null || clienteDAO.buscar(cpf) != null) {
 				Mensagens.aviso(this, "Cpf já existe!");
 				return;
 			}
@@ -88,7 +87,7 @@ public class DialogCadastroFuncionario extends DialogBase {
 			}
 
 			Funcionario funcionario = new Funcionario(nome, cpf, campoTelefone.getText().trim(),
-					campoEmail.getText().trim(), campoNumero.getText().trim(), new String(senha));
+					campoEmail.getText().trim(), numero, new String(senha));
 			funcionarioDAO.inserir(funcionario);
 			Mensagens.sucesso(this, "Funcionário cadastrado com sucesso.\nSeja bem vindo :D");
 			dispose();

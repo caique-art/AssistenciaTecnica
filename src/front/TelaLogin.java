@@ -116,32 +116,25 @@ public class TelaLogin extends JPanel {
 				return;
 			}
 
-			int numero;
-			try {
-				numero = Integer.parseInt(identificador);
-				Mensagens.executar(this, () -> {
-					Funcionario funcionario = funcionarioDAO.buscarPorNumero(numero);
-					Funcionario funcionarioCpf = funcionarioDAO.buscarPorCpf(numero);
-					if (funcionario == null && funcionarioCpf==null) {
-						Mensagens.erro(this, "Funcionário não encontrado!");
-						return;
-					}
-					if (senha.equals(funcionario.getSenha())) {
-						tela.entrarComoFuncionario(funcionario);
-					} else {
-						Mensagens.erro(this, "Senha incorreta!");
-						campoSenha.setText("");
-						campoSenha.requestFocusInWindow();
-					}
-				});
-				
-			} catch (NumberFormatException e) {
-				Mensagens.aviso(this, "O número de funcionário deve conter apenas números.");
-				campoIdentificador.requestFocusInWindow();
-				return;
-			}
+			Mensagens.executar(this, () -> {
+				Funcionario funcionario = funcionarioDAO.buscarPorNumero(identificador);
+				if (funcionario == null) {
+					funcionario = funcionarioDAO.buscarPorCpf(identificador);
+				}
 
-			
+				if (funcionario == null) {
+					Mensagens.erro(this, "Funcionário não encontrado!");
+					return;
+				}
+
+				if (senha.equals(funcionario.getSenha())) {
+					tela.entrarComoFuncionario(funcionario);
+				} else {
+					Mensagens.erro(this, "Senha incorreta!");
+					campoSenha.setText("");
+					campoSenha.requestFocusInWindow();
+				}
+			});
 		}
 	}
 

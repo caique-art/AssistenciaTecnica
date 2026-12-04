@@ -16,11 +16,11 @@ public class FuncionarioDAO {
         inserir.inserir(funcionario);
     }
 
-    public Funcionario buscarPorCpf(int numero) {
+    public Funcionario buscarPorCpf(String numero) {
         return busca.buscarPorCpf(numero);
     }
 
-    public Funcionario buscarPorNumero(int numero) {
+    public Funcionario buscarPorNumero(String numero) {
         return buscaNumero.buscarPorNumero(numero);
     }
 
