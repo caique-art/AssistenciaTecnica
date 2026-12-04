@@ -25,7 +25,7 @@ public class BuscarPorNumero {
                             rs.getString("cpf"),
                             rs.getString("telefone"),
                             rs.getString("email"),
-                            rs.getInt("numero_funcionario"),
+                            rs.getString("numero_funcionario"),
                             rs.getString("senha")
                     );
                 }

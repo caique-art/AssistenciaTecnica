@@ -16,8 +16,8 @@ public class FuncionarioDAO {
         inserir.inserir(funcionario);
     }
 
-    public Funcionario buscarPorCpf(String cpf) {
-        return busca.buscarPorCpf(cpf);
+    public Funcionario buscarPorCpf(int numero) {
+        return busca.buscarPorCpf(numero);
     }
 
     public Funcionario buscarPorNumero(int numero) {

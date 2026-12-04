@@ -19,7 +19,7 @@ public class Inserir {
             stmt.setString(2, funcionario.getNome());
             stmt.setString(3, funcionario.getTelefone());
             stmt.setString(4, funcionario.getEmail());
-            stmt.setInt(5, funcionario.getNumeroFuncionario());
+            stmt.setString(5, funcionario.getNumeroFuncionario());
             stmt.setString(6, funcionario.getSenha());
 
             stmt.executeUpdate();

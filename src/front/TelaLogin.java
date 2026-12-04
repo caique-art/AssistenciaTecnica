@@ -70,11 +70,11 @@ public class TelaLogin extends JPanel {
 			lblIdentificador.setText("CPF");
 			lblSubtitulo.setText("Entre com o seu CPF e senha para continuar.");
 		} else {
-			lblIdentificador.setText("Nº de funcionário");
-			lblSubtitulo.setText("Entre com o seu nº de funcionário e senha para continuar.");
+			lblIdentificador.setText("Nº de funcionário ou CPF");
+			lblSubtitulo.setText("Entre com o seu nº de funcionário/CPF e senha.");
 		}
-		campoIdentificador.setText("");
-		campoSenha.setText("");
+		//campoIdentificador.setText("");
+		//campoSenha.setText("");
 		campoIdentificador.requestFocusInWindow();
 	}
 
@@ -108,7 +108,7 @@ public class TelaLogin extends JPanel {
 			});
 		} else {
 			if (identificador.isEmpty()) {
-				Mensagens.aviso(this, "Informe o nº de funcionário.");
+				Mensagens.aviso(this, "Informe o nº de funcionário/CPF.");
 				return;
 			}
 			if (senha.isEmpty()) {
@@ -119,26 +119,29 @@ public class TelaLogin extends JPanel {
 			int numero;
 			try {
 				numero = Integer.parseInt(identificador);
+				Mensagens.executar(this, () -> {
+					Funcionario funcionario = funcionarioDAO.buscarPorNumero(numero);
+					Funcionario funcionarioCpf = funcionarioDAO.buscarPorCpf(numero);
+					if (funcionario == null && funcionarioCpf==null) {
+						Mensagens.erro(this, "Funcionário não encontrado!");
+						return;
+					}
+					if (senha.equals(funcionario.getSenha())) {
+						tela.entrarComoFuncionario(funcionario);
+					} else {
+						Mensagens.erro(this, "Senha incorreta!");
+						campoSenha.setText("");
+						campoSenha.requestFocusInWindow();
+					}
+				});
+				
 			} catch (NumberFormatException e) {
 				Mensagens.aviso(this, "O número de funcionário deve conter apenas números.");
 				campoIdentificador.requestFocusInWindow();
 				return;
 			}
 
-			Mensagens.executar(this, () -> {
-				Funcionario funcionario = funcionarioDAO.buscarPorNumero(numero);
-				if (funcionario == null) {
-					Mensagens.erro(this, "Funcionário não encontrado!");
-					return;
-				}
-				if (senha.equals(funcionario.getSenha())) {
-					tela.entrarComoFuncionario(funcionario);
-				} else {
-					Mensagens.erro(this, "Senha incorreta!");
-					campoSenha.setText("");
-					campoSenha.requestFocusInWindow();
-				}
-			});
+			
 		}
 	}
 

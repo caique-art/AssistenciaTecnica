@@ -70,13 +70,15 @@ public class DialogCadastroFuncionario extends DialogBase {
 		int numero;
 		try {
 			numero = Integer.parseInt(campoNumero.getText().trim());
+			
 		} catch (NumberFormatException e) {
 			Mensagens.aviso(this, "O número de funcionário deve conter apenas números.");
 			return;
 		}
 
 		Mensagens.executar(this, () -> {
-			if (funcionarioDAO.buscarPorCpf(cpf) != null || clienteDAO.buscar(cpf) != null) {
+			int cpf2 = Integer.parseInt(cpf);
+			if (funcionarioDAO.buscarPorCpf(cpf2) != null || clienteDAO.buscar(cpf) != null) {
 				Mensagens.aviso(this, "Cpf já existe!");
 				return;
 			}
@@ -86,7 +88,7 @@ public class DialogCadastroFuncionario extends DialogBase {
 			}
 
 			Funcionario funcionario = new Funcionario(nome, cpf, campoTelefone.getText().trim(),
-					campoEmail.getText().trim(), numero, new String(senha));
+					campoEmail.getText().trim(), campoNumero.getText().trim(), new String(senha));
 			funcionarioDAO.inserir(funcionario);
 			Mensagens.sucesso(this, "Funcionário cadastrado com sucesso.\nSeja bem vindo :D");
 			dispose();

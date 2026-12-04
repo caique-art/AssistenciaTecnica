@@ -65,7 +65,8 @@ public class DialogCadastroCliente extends DialogBase {
 		}
 
 		Mensagens.executar(this, () -> {
-			if (clienteDAO.buscar(cpf) != null || funcionarioDAO.buscarPorCpf(cpf) != null) {
+			int numero = Integer.parseInt(cpf);
+			if (clienteDAO.buscar(cpf) != null || funcionarioDAO.buscarPorCpf(numero) != null) {
 				Mensagens.aviso(this, "Cpf já existe!");
 				return;
 			}
