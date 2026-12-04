@@ -73,8 +73,8 @@ public class TelaLogin extends JPanel {
 			lblIdentificador.setText("Nº de funcionário ou CPF");
 			lblSubtitulo.setText("Entre com o seu nº de funcionário/CPF e senha.");
 		}
-		//campoIdentificador.setText("");
-		//campoSenha.setText("");
+		campoIdentificador.setText("");
+		campoSenha.setText("");
 		campoIdentificador.requestFocusInWindow();
 	}
 
