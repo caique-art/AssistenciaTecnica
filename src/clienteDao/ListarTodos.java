@@ -12,8 +12,8 @@ import sql.Conection;
 public class ListarTodos {
 	ArrayList<Clientes> lista = new ArrayList<>();
 	
-	public ArrayList<Clientes> listarTodos(ArrayList<Clientes> lista2) {
-		this.lista=lista2;
+	public ArrayList<Clientes> listarTodos() {
+		ArrayList<Clientes> lista = new ArrayList<>();
 		
         String sql = "SELECT cpf, nome, telefone, email FROM clientes";
 

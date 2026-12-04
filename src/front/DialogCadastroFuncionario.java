@@ -2,14 +2,13 @@ package front;
 
 import java.awt.Window;
 import java.util.Arrays;
-
 import javax.swing.JButton;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
-
 import login.Funcionario;
 import clienteDao.ClienteDAO;
-import sql.FuncionarioDAO;
+import funcionarioDao.FuncionarioDAO;
+
 
 /** Janela de cadastro de funcionário. Exige a senha de acesso da empresa. */
 public class DialogCadastroFuncionario extends DialogBase {

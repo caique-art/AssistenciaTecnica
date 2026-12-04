@@ -27,7 +27,9 @@ import OrdemServico.Status;
 import login.Clientes;
 import login.Funcionario;
 import clienteDao.ClienteDAO;
-import sql.OrdemServicoDAO;
+
+import ordemServicoDao.OrdemServicoDAO;
+//branch 'main' of https://github.com/caique-art/AssistenciaTecnica
 
 /**
  * Painel do funcionário: lista de clientes à esquerda e, à direita,
@@ -199,7 +201,7 @@ public class PainelFuncionario extends JPanel {
 		String cpfSelecionado = clienteSelecionado == null ? null : clienteSelecionado.getCpf();
 
 		Mensagens.executar(this, () -> {
-			modeloClientes.setClientes(clienteDAO.listar(lista));
+			modeloClientes.setClientes(clienteDAO.listar());
 			lblTotalClientes.setText(modeloClientes.getRowCount() + " cadastrado(s)");
 
 			// Mantém selecionado o mesmo cliente de antes, se ele ainda existir

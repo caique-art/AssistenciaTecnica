@@ -8,7 +8,6 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
-
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -19,11 +18,11 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-
 import login.Clientes;
 import login.Funcionario;
 import clienteDao.ClienteDAO;
-import sql.FuncionarioDAO;
+import funcionarioDao.FuncionarioDAO;
+//>>>>>>> branch 'main' of https://github.com/caique-art/AssistenciaTecnica
 
 /** Tela de acesso: login pelo CPF e atalhos para criar cadastro. */
 public class TelaLogin extends JPanel {
@@ -66,13 +65,12 @@ public class TelaLogin extends JPanel {
 
 		Mensagens.executar(this, () -> {
 			Clientes cliente = clienteDAO.buscar(cpf);
+			Funcionario funcionario = funcionarioDAO.buscarPorCpf(cpf);
+
 			if (cliente != null) {
 				tela.entrarComoCliente(cliente);
-				return;
-			}
 
-			Funcionario funcionario = funcionarioDAO.buscarPorCpf(cpf);
-			if (funcionario != null) {
+			} else if (funcionario != null) {
 				if (senha.equals(funcionario.getSenha())) {
 					tela.entrarComoFuncionario(funcionario);
 				} else {
@@ -80,10 +78,11 @@ public class TelaLogin extends JPanel {
 					campoSenha.setText("");
 					campoSenha.requestFocusInWindow();
 				}
-				return;
-			}
 
-			Mensagens.erro(this, "CPF não encontrado!");
+			} else if (cliente==null && funcionario==null){
+
+				Mensagens.erro(this, "CPF não encontrado!");
+			}
 		});
 	}
 
@@ -143,8 +142,7 @@ public class TelaLogin extends JPanel {
 
 		JPanel cartao = new JPanel(new BorderLayout(0, 16));
 		cartao.setBackground(Estilo.CARTAO);
-		cartao.setBorder(BorderFactory.createCompoundBorder(
-				BorderFactory.createLineBorder(Estilo.BORDA),
+		cartao.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Estilo.BORDA),
 				BorderFactory.createEmptyBorder(32, 32, 28, 32)));
 
 		JPanel topo = new JPanel();
@@ -165,10 +163,12 @@ public class TelaLogin extends JPanel {
 		cartao.add(form, BorderLayout.CENTER);
 
 		JButton botaoCliente = Estilo.botaoSecundario("Sou cliente novo");
-		botaoCliente.addActionListener(e -> new DialogCadastroCliente(SwingUtilities.getWindowAncestor(this)).setVisible(true));
+		botaoCliente.addActionListener(
+				e -> new DialogCadastroCliente(SwingUtilities.getWindowAncestor(this)).setVisible(true));
 
 		JButton botaoFuncionario = Estilo.botaoSecundario("Novo funcionário");
-		botaoFuncionario.addActionListener(e -> new DialogCadastroFuncionario(SwingUtilities.getWindowAncestor(this)).setVisible(true));
+		botaoFuncionario.addActionListener(
+				e -> new DialogCadastroFuncionario(SwingUtilities.getWindowAncestor(this)).setVisible(true));
 
 		JPanel baixo = new JPanel(new BorderLayout(0, 16));
 		baixo.setOpaque(false);
