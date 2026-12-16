@@ -26,6 +26,7 @@ import clienteDao.ClienteDAO;
 import funcionarioDao.FuncionarioDAO;
 import login.Clientes;
 import login.Funcionario;
+import util.Validacao;
 
 /**
  * Tela de acesso: cliente entra com CPF + senha e funcionário entra
@@ -92,8 +93,7 @@ public class TelaLogin extends JPanel {
 				return;
 			}
 
-			Mensagens.executar(this, () -> {
-				Clientes cliente = clienteDAO.buscar(identificador);
+			Mensagens.executarAcao(this, () -> clienteDAO.buscarPorCpfFlexivel(identificador), cliente -> {
 				if (cliente == null) {
 					Mensagens.erro(this, "CPF não encontrado!");
 					return;
@@ -116,12 +116,16 @@ public class TelaLogin extends JPanel {
 				return;
 			}
 
-			Mensagens.executar(this, () -> {
-				Funcionario funcionario = funcionarioDAO.buscarPorNumero(identificador);
-				if (funcionario == null) {
-					funcionario = funcionarioDAO.buscarPorCpf(identificador);
+			Mensagens.executarAcao(this, () -> {
+				String dig = Validacao.somenteDigitos(identificador);
+				if (dig.length() != 11 && Validacao.numeroFuncionarioValido(identificador)) {
+					Funcionario f = funcionarioDAO.buscarPorNumero(identificador);
+					if (f != null) {
+						return f;
+					}
 				}
-
+				return funcionarioDAO.buscarPorCpfFlexivel(identificador);
+			}, funcionario -> {
 				if (funcionario == null) {
 					Mensagens.erro(this, "Funcionário não encontrado!");
 					return;

@@ -17,4 +17,15 @@ public enum Status {
     public String toString() {
         return descricao;
     }
+
+    public static Status doNome(String nome) {
+        if (nome != null) {
+            for (Status s : values()) {
+                if (s.name().equals(nome)) {
+                    return s;
+                }
+            }
+        }
+        throw new IllegalArgumentException("Status desconhecido: \"" + nome + "\"");
+    }
 }

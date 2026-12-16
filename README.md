@@ -31,7 +31,9 @@ AssistenciaTecnica/
 ├── pom.xml                       # Configuração Maven (MySQL Connector/J e build)
 ├── database/
 │   ├── schema.sql                # Script SQL de criação do banco e tabelas
-│   └── migracao_senha_clientes.sql # Migração única para bancos existentes (senha inicial = CPF)
+│   ├── migracao_senha_clientes.sql # Migração única para bancos existentes (senha inicial = CPF)
+│   └── migracao_qa_correcoes.sql # Migração única de restrições de integridade (CHECK e triggers de CPF)
+├── test/                         # Testes unitários JUnit 5 (util, OrdemServico, front)
 └── src/
     ├── Main/
     │   └── Main.java             # Ponto de entrada da aplicação
@@ -65,6 +67,8 @@ AssistenciaTecnica/
     │   ├── Atualizar.java
     │   ├── Excluir.java
     │   └── ExcluirPorCpf.java
+    ├── util/
+    │   └── Validacao.java        # Validações de CPF, nº de funcionário e limites de tamanho
     └── front/
         ├── TelaPrincipal.java    # Inicialização da janela principal
         ├── TelaLogin.java        # Tela de login (Cliente e Funcionário)
@@ -99,6 +103,8 @@ AssistenciaTecnica/
 Execute o script `database/schema.sql` no seu servidor MySQL para criar o banco de dados `assistencia_tecnica` (com charset `utf8mb4`) e as tabelas `clientes`, `funcionarios` e `ordens_servico`.
 
 > **Importante (bancos já existentes):** se você já tinha o banco criado antes da adição da senha para clientes, execute **uma única vez** o script `database/migracao_senha_clientes.sql` no MySQL. Ele adiciona a coluna `senha` em `clientes` definindo a senha inicial dos clientes já cadastrados como o próprio CPF.
+>
+> Para bancos já existentes também é recomendado executar **uma única vez** o script `database/migracao_qa_correcoes.sql`, que adiciona a validação de `numero_funcionario > 0` (MySQL 8.0.16+) e os triggers que impedem o mesmo CPF em `clientes` e `funcionarios`.
 
 ### 2. Configurar a Conexão JDBC
 

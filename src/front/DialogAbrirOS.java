@@ -17,6 +17,7 @@ import javax.swing.JTextArea;
 import OrdemServico.OrdemServico;
 import OrdemServico.Status;
 import ordemServicoDao.OrdemServicoDAO;
+import util.Validacao;
 
 /**
  * Abre a ordem de serviço de um equipamento, escolhendo o tipo de serviço
@@ -110,30 +111,56 @@ public class DialogAbrirOS extends DialogBase {
 	}
 
 	private void salvar() {
+		if (ordem.getStatus() != Status.NAO_ABERTA) {
+			Mensagens.aviso(this, "Esta ordem de serviço já foi aberta.");
+			dispose();
+			return;
+		}
+
 		String defeito = campoDefeito.getText().trim();
+		if (Validacao.excede(defeito, Validacao.MAX_DEFEITO)) {
+			Mensagens.aviso(this, "O defeito deve ter no máximo " + Validacao.MAX_DEFEITO + " caracteres.");
+			return;
+		}
+
+		final String novoServico;
+		final String novoDefeito;
 
 		if (opLimpeza.isSelected()) {
-			ordem.setServico("Limpeza");
-			ordem.setDefeito(null);
+			novoServico = "Limpeza";
+			novoDefeito = null;
 		} else if (opManutencao.isSelected() && defeito.isEmpty()) {
-			ordem.setServico("Manutenção Preventiva");
-			ordem.setDefeito(null);
+			novoServico = "Manutenção Preventiva";
+			novoDefeito = null;
 		} else {
 			// Conserto, ou manutenção em que foi informado um defeito
 			if (defeito.isEmpty()) {
 				Mensagens.aviso(this, "Descreva o defeito do aparelho.");
 				return;
 			}
-			ordem.setServico("Defeito");
-			ordem.setDefeito(defeito);
+			novoServico = "Defeito";
+			novoDefeito = defeito;
 		}
+
+		final String servicoAnterior = ordem.getServico();
+		final String defeitoAnterior = ordem.getDefeito();
+		final Status statusAnterior = ordem.getStatus();
+
+		ordem.setServico(novoServico);
+		ordem.setDefeito(novoDefeito);
 		ordem.setStatus(Status.ABERTA);
 
-		Mensagens.executar(this, () -> {
+		Mensagens.executarAcao(this, () -> {
 			ordemServicoDAO.atualizar(ordem);
+			return null;
+		}, ok -> {
 			salvo = true;
 			Mensagens.sucesso(this, "Ordem de serviço aberta com sucesso.");
 			dispose();
+		}, () -> {
+			ordem.setServico(servicoAnterior);
+			ordem.setDefeito(defeitoAnterior);
+			ordem.setStatus(statusAnterior);
 		});
 	}
 

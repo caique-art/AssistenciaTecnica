@@ -41,20 +41,24 @@ public class TelaPrincipal extends JFrame {
 
 	/** Ponto de entrada da interface gráfica (chamado pelo Main). */
 	public static void iniciar() {
+		String erroConexao = null;
+		try (Connection con = Conection.getConnection()) {
+			if (!con.isValid(5)) {
+				erroConexao = "A conexão com o banco não está ativa.";
+			}
+		} catch (SQLException e) {
+			erroConexao = Mensagens.mensagemDe(e);
+		}
+
+		final String erroFinal = erroConexao;
 		SwingUtilities.invokeLater(() -> {
 			Estilo.aplicarLookAndFeel();
-
-			// Testa a conexão antes de abrir o sistema
-			try (Connection con = Conection.getConnection()) {
-				if (!con.isValid(5)) {
-					throw new SQLException("A conexão com o banco não está ativa.");
-				}
-				new TelaPrincipal().setVisible(true);
-			} catch (SQLException e) {
-				Mensagens.erro(null, "Não foi possível conectar ao banco de dados.\n\n" + e.getMessage()
+			if (erroFinal != null) {
+				Mensagens.erro(null, "Não foi possível conectar ao banco de dados.\n\n" + erroFinal
 						+ "\n\nVerifique se o MySQL está rodando e se a senha em sql/Conection.java está correta.");
 				System.exit(1);
 			}
+			new TelaPrincipal().setVisible(true);
 		});
 	}
 

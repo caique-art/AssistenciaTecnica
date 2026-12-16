@@ -10,6 +10,7 @@ import javax.swing.JTextField;
 import login.Funcionario;
 import clienteDao.ClienteDAO;
 import funcionarioDao.FuncionarioDAO;
+import util.Validacao;
 
 /** Janela de cadastro de funcionário. Exige a senha de acesso da empresa. */
 public class DialogCadastroFuncionario extends DialogBase {
@@ -54,41 +55,67 @@ public class DialogCadastroFuncionario extends DialogBase {
 			return;
 		}
 
-		String nome = campoNome.getText().trim();
-		String cpf = campoCpf.getText().trim();
+		final String nome = campoNome.getText().trim();
+		final String cpf = campoCpf.getText().trim();
+		final String telefone = campoTelefone.getText().trim();
+		final String email = campoEmail.getText().trim();
 		char[] senha = campoSenha.getPassword();
-		String numero = campoNumero.getText().trim();
+		final String numero = campoNumero.getText().trim();
 
 		if (nome.isEmpty() || cpf.isEmpty() || numero.isEmpty() || senha.length == 0) {
 			Mensagens.aviso(this, "Preencha todos os campos obrigatórios.");
 			return;
 		}
-
+		if (Validacao.excede(nome, Validacao.MAX_NOME)) {
+			Mensagens.aviso(this, "O nome deve ter no máximo " + Validacao.MAX_NOME + " caracteres.");
+			return;
+		}
+		if (!Validacao.cpfValido(cpf)) {
+			Mensagens.aviso(this, "CPF inválido. Informe um CPF com 11 dígitos válidos.");
+			return;
+		}
+		if (!Validacao.numeroFuncionarioValido(numero)) {
+			Mensagens.aviso(this,
+					"O número de funcionário deve ser um inteiro positivo de até 9 dígitos, sem sinais nem zeros à esquerda.");
+			return;
+		}
+		if (Validacao.excede(telefone, Validacao.MAX_TELEFONE)) {
+			Mensagens.aviso(this, "O telefone deve ter no máximo " + Validacao.MAX_TELEFONE + " caracteres.");
+			return;
+		}
+		if (Validacao.excede(email, Validacao.MAX_EMAIL)) {
+			Mensagens.aviso(this, "O e-mail deve ter no máximo " + Validacao.MAX_EMAIL + " caracteres.");
+			return;
+		}
+		if (senha.length > Validacao.MAX_SENHA) {
+			Mensagens.aviso(this, "A senha deve ter no máximo " + Validacao.MAX_SENHA + " caracteres.");
+			return;
+		}
 		if (!Arrays.equals(senha, campoConfirmacao.getPassword())) {
 			Mensagens.aviso(this, "As senhas não conferem.");
 			return;
 		}
 
-		try {
-			Integer.parseInt(numero);
-		} catch (NumberFormatException e) {
-			Mensagens.aviso(this, "O número de funcionário deve conter apenas números.");
-			return;
-		}
+		final String cpfDigitos = Validacao.somenteDigitos(cpf);
+		final String senhaTexto = new String(senha);
 
-		Mensagens.executar(this, () -> {
-			if (funcionarioDAO.buscarPorCpf(cpf) != null || clienteDAO.buscar(cpf) != null) {
-				Mensagens.aviso(this, "Cpf já existe!");
-				return;
+		Mensagens.executarAcao(this, () -> {
+			if (funcionarioDAO.buscarPorCpfFlexivel(cpfDigitos) != null
+					|| clienteDAO.buscarPorCpfFlexivel(cpfDigitos) != null) {
+				return "Cpf já existe!";
 			}
 			if (funcionarioDAO.buscarPorNumero(numero) != null) {
-				Mensagens.aviso(this, "Número de funcionário já existe!");
-				return;
+				return "Número de funcionário já existe!";
 			}
 
-			Funcionario funcionario = new Funcionario(nome, cpf, campoTelefone.getText().trim(),
-					campoEmail.getText().trim(), numero, new String(senha));
+			Funcionario funcionario = new Funcionario(nome, cpfDigitos, telefone, email, numero, senhaTexto);
 			funcionarioDAO.inserir(funcionario);
+			return null;
+		}, erro -> {
+			if (erro != null) {
+				Mensagens.aviso(this, erro);
+				return;
+			}
 			Mensagens.sucesso(this, "Funcionário cadastrado com sucesso.\nSeja bem vindo :D");
 			dispose();
 		});

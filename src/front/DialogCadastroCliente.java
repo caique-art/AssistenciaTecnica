@@ -10,6 +10,7 @@ import javax.swing.JTextField;
 import login.Clientes;
 import clienteDao.ClienteDAO;
 import funcionarioDao.FuncionarioDAO;
+import util.Validacao;
 
 /** Janela de cadastro de cliente. */
 public class DialogCadastroCliente extends DialogBase {
@@ -50,29 +51,58 @@ public class DialogCadastroCliente extends DialogBase {
 	}
 
 	private void salvar() {
-		String nome = campoNome.getText().trim();
-		String cpf = campoCpf.getText().trim();
+		final String nome = campoNome.getText().trim();
+		final String cpf = campoCpf.getText().trim();
+		final String telefone = campoTelefone.getText().trim();
+		final String email = campoEmail.getText().trim();
 		char[] senha = campoSenha.getPassword();
 
 		if (nome.isEmpty() || cpf.isEmpty() || senha.length == 0) {
 			Mensagens.aviso(this, "Preencha o nome, o CPF e a senha.");
 			return;
 		}
-
+		if (Validacao.excede(nome, Validacao.MAX_NOME)) {
+			Mensagens.aviso(this, "O nome deve ter no máximo " + Validacao.MAX_NOME + " caracteres.");
+			return;
+		}
+		if (!Validacao.cpfValido(cpf)) {
+			Mensagens.aviso(this, "CPF inválido. Informe um CPF com 11 dígitos válidos.");
+			return;
+		}
+		if (Validacao.excede(telefone, Validacao.MAX_TELEFONE)) {
+			Mensagens.aviso(this, "O telefone deve ter no máximo " + Validacao.MAX_TELEFONE + " caracteres.");
+			return;
+		}
+		if (Validacao.excede(email, Validacao.MAX_EMAIL)) {
+			Mensagens.aviso(this, "O e-mail deve ter no máximo " + Validacao.MAX_EMAIL + " caracteres.");
+			return;
+		}
+		if (senha.length > Validacao.MAX_SENHA) {
+			Mensagens.aviso(this, "A senha deve ter no máximo " + Validacao.MAX_SENHA + " caracteres.");
+			return;
+		}
 		if (!Arrays.equals(senha, campoConfirmacao.getPassword())) {
 			Mensagens.aviso(this, "As senhas não conferem.");
 			return;
 		}
 
-		Mensagens.executar(this, () -> {
-			if (clienteDAO.buscar(cpf) != null || funcionarioDAO.buscarPorCpf(cpf) != null) {
+		final String cpfDigitos = Validacao.somenteDigitos(cpf);
+		final String senhaTexto = new String(senha);
+
+		Mensagens.executarAcao(this, () -> {
+			if (clienteDAO.buscarPorCpfFlexivel(cpfDigitos) != null
+					|| funcionarioDAO.buscarPorCpfFlexivel(cpfDigitos) != null) {
+				return false;
+			}
+
+			Clientes cliente = new Clientes(nome, cpfDigitos, telefone, email, senhaTexto);
+			clienteDAO.Inserir(cliente);
+			return true;
+		}, cadastrado -> {
+			if (!cadastrado) {
 				Mensagens.aviso(this, "Cpf já existe!");
 				return;
 			}
-
-			Clientes cliente = new Clientes(nome, cpf, campoTelefone.getText().trim(), campoEmail.getText().trim(),
-					new String(senha));
-			clienteDAO.Inserir(cliente);
 			salvo = true;
 			Mensagens.sucesso(this, "Cliente cadastrado com sucesso.");
 			dispose();

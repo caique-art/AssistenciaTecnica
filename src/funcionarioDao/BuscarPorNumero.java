@@ -7,11 +7,15 @@ import java.sql.SQLException;
 
 import login.Funcionario;
 import sql.Conection;
+import util.Validacao;
 
 public class BuscarPorNumero {
 
     // Usado no login: o funcionário entra pelo seu número de funcionário
     public Funcionario buscarPorNumero(String numero) {
+        if (!Validacao.numeroFuncionarioValido(numero)) {
+            return null;
+        }
         int numeroInt;
         try {
             numeroInt = Integer.parseInt(numero);

@@ -52,10 +52,16 @@ public class ListarPorCpf {
                 rs.getString("modelo"),
                 cliente
         );
-        os.setId(rs.getInt("id"));
+        int id = rs.getInt("id");
+        os.setId(id);
         os.setServico(rs.getString("servico"));
         os.setDefeito(rs.getString("defeito"));
-        os.setStatus(Status.valueOf(rs.getString("status")));
+        String valorStatus = rs.getString("status");
+        try {
+            os.setStatus(Status.doNome(valorStatus));
+        } catch (IllegalArgumentException e) {
+            throw new SQLException("A OS nº " + id + " possui status inválido no banco (" + valorStatus + ").", e);
+        }
         return os;
     }
 }

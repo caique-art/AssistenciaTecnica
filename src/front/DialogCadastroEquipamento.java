@@ -12,6 +12,7 @@ import javax.swing.JTextField;
 import OrdemServico.OrdemServico;
 import login.Clientes;
 import ordemServicoDao.OrdemServicoDAO;
+import util.Validacao;
 
 /**
  * Cadastro de equipamentos de um cliente. A janela continua aberta após salvar,
@@ -61,17 +62,33 @@ public class DialogCadastroEquipamento extends DialogBase {
 	}
 
 	private void salvar() {
-		String produto = campoProduto.getText().trim();
+		final String produto = campoProduto.getText().trim();
+		final String marca = campoMarca.getText().trim();
+		final String modelo = campoModelo.getText().trim();
+
 		if (produto.isEmpty()) {
 			Mensagens.aviso(this, "Informe o produto.");
 			return;
 		}
+		if (Validacao.excede(produto, Validacao.MAX_PRODUTO)) {
+			Mensagens.aviso(this, "O produto deve ter no máximo " + Validacao.MAX_PRODUTO + " caracteres.");
+			return;
+		}
+		if (Validacao.excede(marca, Validacao.MAX_MARCA)) {
+			Mensagens.aviso(this, "A marca deve ter no máximo " + Validacao.MAX_MARCA + " caracteres.");
+			return;
+		}
+		if (Validacao.excede(modelo, Validacao.MAX_MODELO)) {
+			Mensagens.aviso(this, "O modelo deve ter no máximo " + Validacao.MAX_MODELO + " caracteres.");
+			return;
+		}
 
-		Mensagens.executar(this, () -> {
-			OrdemServico os = new OrdemServico(produto, campoMarca.getText().trim(), campoModelo.getText().trim(), cliente);
+		Mensagens.executarAcao(this, () -> {
+			OrdemServico os = new OrdemServico(produto, marca, modelo, cliente);
 			ordemServicoDAO.inserir(os);
+			return os;
+		}, os -> {
 			quantidadeSalva++;
-
 			lblResultado.setText("\u2022 " + quantidadeSalva + " salvo(s). Último: " + produto + " (OS nº " + os.getId() + ")");
 			campoProduto.setText("");
 			campoMarca.setText("");

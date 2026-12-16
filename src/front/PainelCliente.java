@@ -61,7 +61,7 @@ public class PainelCliente extends JPanel {
 		centro.add(criarListaEquipamentos(), BorderLayout.CENTER);
 		add(centro, BorderLayout.CENTER);
 
-		tabelaOS.getSelectionModel().addListSelectionListener(e -> btnAbrirOS.setEnabled(tabelaOS.getSelectedRow() >= 0));
+		tabelaOS.getSelectionModel().addListSelectionListener(e -> atualizarBotaoAbrir());
 		btnAbrirOS.addActionListener(e -> abrirOS());
 		btnAbrirOS.setEnabled(false);
 	}
@@ -120,11 +120,18 @@ public class PainelCliente extends JPanel {
 
 	/** Busca no banco os equipamentos/OS do cliente e atualiza a tela. */
 	public void carregar() {
-		Mensagens.executar(this, () -> {
-			List<OrdemServico> ordens = ordemServicoDAO.listarPorCpf(cliente.getCpf());
+		final String cpf = cliente.getCpf();
+		Mensagens.executarConsulta(this, () -> ordemServicoDAO.listarPorCpf(cpf), ordens -> {
 			modeloOS.setOrdens(ordens);
 			atualizarResumo(ordens);
+			atualizarBotaoAbrir();
 		});
+	}
+
+	private void atualizarBotaoAbrir() {
+		int linha = tabelaOS.getSelectedRow();
+		boolean podeAbrir = linha >= 0 && modeloOS.getOrdem(linha).getStatus() == Status.NAO_ABERTA;
+		btnAbrirOS.setEnabled(podeAbrir);
 	}
 
 	private void atualizarResumo(List<OrdemServico> ordens) {
@@ -149,7 +156,12 @@ public class PainelCliente extends JPanel {
 		if (linha < 0) {
 			return;
 		}
-		DialogAbrirOS dialog = new DialogAbrirOS(SwingUtilities.getWindowAncestor(this), modeloOS.getOrdem(linha));
+		OrdemServico os = modeloOS.getOrdem(linha);
+		if (os.getStatus() != Status.NAO_ABERTA) {
+			Mensagens.aviso(this, "Esta ordem de serviço já foi aberta.");
+			return;
+		}
+		DialogAbrirOS dialog = new DialogAbrirOS(SwingUtilities.getWindowAncestor(this), os);
 		dialog.setVisible(true);
 		if (dialog.isSalvo()) {
 			carregar();
@@ -162,9 +174,11 @@ public class PainelCliente extends JPanel {
 			return;
 		}
 
-		Mensagens.executar(this, () -> {
-			ordemServicoDAO.excluirPorCpf(cliente.getCpf());
-			clienteDAO.excluir(cliente.getCpf());
+		final String cpf = cliente.getCpf();
+		Mensagens.executarAcao(this, () -> {
+			clienteDAO.excluir(cpf);
+			return null;
+		}, ok -> {
 			Mensagens.sucesso(this, "Cadastro excluído.");
 			tela.mostrarLogin();
 		});

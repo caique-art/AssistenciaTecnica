@@ -103,8 +103,8 @@ public class DialogGerenciarFuncionarios extends DialogBase {
 	}
 
 	private void carregarFuncionarios() {
-		Mensagens.executar(this, () -> {
-			modelo.setFuncionarios(funcionarioDAO.listarTodos());
+		Mensagens.executarConsulta(this, funcionarioDAO::listarTodos, lista -> {
+			modelo.setFuncionarios(lista);
 			lblTotal.setText(modelo.getRowCount() + " cadastrado(s)");
 			atualizarBotaoExcluir();
 		});
@@ -162,10 +162,13 @@ public class DialogGerenciarFuncionarios extends DialogBase {
 			return;
 		}
 
-		Mensagens.executar(this, () -> {
-			funcionarioDAO.excluir(selecionado.getCpf());
+		final String cpf = selecionado.getCpf();
+		Mensagens.executarAcao(this, () -> {
+			funcionarioDAO.excluir(cpf);
+			return null;
+		}, ok -> {
 			Mensagens.sucesso(this, "Funcionário excluído com sucesso.");
+			carregarFuncionarios();
 		});
-		carregarFuncionarios();
 	}
 }

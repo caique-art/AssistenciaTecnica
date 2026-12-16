@@ -24,7 +24,8 @@ CREATE TABLE IF NOT EXISTS funcionarios (
     numero_funcionario INT          NOT NULL,
     senha              VARCHAR(50)  NOT NULL,
     PRIMARY KEY (cpf),
-    UNIQUE (numero_funcionario)
+    UNIQUE (numero_funcionario),
+    CONSTRAINT chk_numero_funcionario_positivo CHECK (numero_funcionario > 0)
 );
 
 -- Cada linha representa um equipamento do cliente e a sua ordem de serviço.
@@ -41,3 +42,35 @@ CREATE TABLE IF NOT EXISTS ordens_servico (
     PRIMARY KEY (id),
     FOREIGN KEY (cpf_cliente) REFERENCES clientes (cpf) ON DELETE CASCADE
 );
+
+-- Impede o mesmo CPF cadastrado simultaneamente em clientes e funcionários
+DROP TRIGGER IF EXISTS trg_clientes_cpf_unico;
+DROP TRIGGER IF EXISTS trg_funcionarios_cpf_unico;
+
+DELIMITER $$
+
+CREATE TRIGGER trg_clientes_cpf_unico
+BEFORE INSERT ON clientes
+FOR EACH ROW
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM funcionarios
+        WHERE REPLACE(REPLACE(cpf, '.', ''), '-', '') = REPLACE(REPLACE(NEW.cpf, '.', ''), '-', '')
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'CPF já cadastrado como funcionário.';
+    END IF;
+END$$
+
+CREATE TRIGGER trg_funcionarios_cpf_unico
+BEFORE INSERT ON funcionarios
+FOR EACH ROW
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM clientes
+        WHERE REPLACE(REPLACE(cpf, '.', ''), '-', '') = REPLACE(REPLACE(NEW.cpf, '.', ''), '-', '')
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'CPF já cadastrado como cliente.';
+    END IF;
+END$$
+
+DELIMITER ;

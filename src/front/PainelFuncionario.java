@@ -196,10 +196,10 @@ public class PainelFuncionario extends JPanel {
 
 	/** Busca todos os clientes no banco e preenche a lista da esquerda. */
 	public void carregarClientes() {
-		String cpfSelecionado = clienteSelecionado == null ? null : clienteSelecionado.getCpf();
+		final String cpfSelecionado = clienteSelecionado == null ? null : clienteSelecionado.getCpf();
 
-		Mensagens.executar(this, () -> {
-			modeloClientes.setClientes(clienteDAO.listar());
+		Mensagens.executarConsulta(this, clienteDAO::listar, clientes -> {
+			modeloClientes.setClientes(clientes);
 			lblTotalClientes.setText(modeloClientes.getRowCount() + " cadastrado(s)");
 
 			// Mantém selecionado o mesmo cliente de antes, se ele ainda existir
@@ -219,12 +219,17 @@ public class PainelFuncionario extends JPanel {
 	}
 
 	private void carregarOrdens() {
-		if (clienteSelecionado == null) {
-			modeloOS.setOrdens(new java.util.ArrayList<>());
-		} else {
-			Mensagens.executar(this, () -> modeloOS.setOrdens(ordemServicoDAO.listarPorCpf(clienteSelecionado.getCpf())));
-		}
+		modeloOS.setOrdens(new java.util.ArrayList<>());
 		atualizarBotoes();
+		if (clienteSelecionado != null) {
+			final String cpf = clienteSelecionado.getCpf();
+			Mensagens.executarConsulta(this, () -> ordemServicoDAO.listarPorCpf(cpf), ordens -> {
+				if (clienteSelecionado != null && cpf.equals(clienteSelecionado.getCpf())) {
+					modeloOS.setOrdens(ordens);
+					atualizarBotoes();
+				}
+			});
+		}
 	}
 
 	private void filtrar() {
@@ -256,7 +261,7 @@ public class PainelFuncionario extends JPanel {
 
 		btnExcluirCliente.setEnabled(temCliente);
 		btnNovoEquipamento.setEnabled(temCliente);
-		btnAbrirOS.setEnabled(os != null);
+		btnAbrirOS.setEnabled(os != null && os.getStatus() == Status.NAO_ABERTA);
 		btnStatus.setEnabled(os != null && os.getStatus() != Status.NAO_ABERTA);
 		btnExcluirEquipamento.setEnabled(os != null);
 	}
@@ -285,7 +290,15 @@ public class PainelFuncionario extends JPanel {
 	}
 
 	private void abrirOS() {
-		DialogAbrirOS dialog = new DialogAbrirOS(janela(), ordemSelecionada());
+		OrdemServico os = ordemSelecionada();
+		if (os == null) {
+			return;
+		}
+		if (os.getStatus() != Status.NAO_ABERTA) {
+			Mensagens.aviso(this, "Esta ordem de serviço já foi aberta. Use \"Alterar status\".");
+			return;
+		}
+		DialogAbrirOS dialog = new DialogAbrirOS(janela(), os);
 		dialog.setVisible(true);
 		if (dialog.isSalvo()) {
 			carregarOrdens();
@@ -294,6 +307,9 @@ public class PainelFuncionario extends JPanel {
 
 	private void alterarStatus() {
 		OrdemServico os = ordemSelecionada();
+		if (os == null) {
+			return;
+		}
 		if (os.getStatus() == Status.NAO_ABERTA) {
 			Mensagens.aviso(this, "Essa ordem de serviço ainda não foi aberta.");
 			return;
@@ -305,34 +321,52 @@ public class PainelFuncionario extends JPanel {
 				"Alterar status", JOptionPane.QUESTION_MESSAGE, null, opcoes, os.getStatus());
 
 		if (novo != null && novo != os.getStatus()) {
+			final Status anterior = os.getStatus();
 			os.setStatus(novo);
-			Mensagens.executar(this, () -> {
+			Mensagens.executarAcao(this, () -> {
 				ordemServicoDAO.atualizar(os);
+				return null;
+			}, ok -> {
 				Mensagens.sucesso(this, "Status atualizado com sucesso.");
+				carregarOrdens();
+			}, () -> {
+				os.setStatus(anterior);
+				tabelaOS.repaint();
+				atualizarBotoes();
 			});
-			carregarOrdens();
 		}
 	}
 
 	private void excluirEquipamento() {
 		OrdemServico os = ordemSelecionada();
+		if (os == null) {
+			return;
+		}
 		if (Mensagens.confirmar(this, "Excluir o equipamento \"" + os.getProduto() + "\" (OS nº " + os.getId() + ")?")) {
-			Mensagens.executar(this, () -> ordemServicoDAO.excluir(os.getId()));
-			carregarOrdens();
+			final int id = os.getId();
+			Mensagens.executarAcao(this, () -> {
+				ordemServicoDAO.excluir(id);
+				return null;
+			}, ok -> carregarOrdens());
 		}
 	}
 
 	private void excluirCliente() {
 		Clientes cliente = clienteSelecionado;
+		if (cliente == null) {
+			return;
+		}
 		if (Mensagens.confirmar(this, "Excluir o cadastro de " + cliente.getNome()
 				+ "?\nTodos os equipamentos e ordens de serviço dele também serão apagados.")) {
-			Mensagens.executar(this, () -> {
-				ordemServicoDAO.excluirPorCpf(cliente.getCpf());
-				clienteDAO.excluir(cliente.getCpf());
+			final String cpf = cliente.getCpf();
+			Mensagens.executarAcao(this, () -> {
+				clienteDAO.excluir(cpf);
+				return null;
+			}, ok -> {
 				Mensagens.sucesso(this, "Cadastro excluído.");
+				tabelaClientes.clearSelection();
+				carregarClientes();
 			});
-			tabelaClientes.clearSelection();
-			carregarClientes();
 		}
 	}
 
